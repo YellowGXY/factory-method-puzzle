@@ -527,15 +527,6 @@ p code, li code {
   border-color: var(--accent-cyan);
 }
 
-.btn-qr {
-  background: var(--surface-elevated);
-  color: var(--accent-cyan);
-  border: 1px solid var(--accent-cyan);
-}
-.btn-qr:hover {
-  background: var(--accent-cyan-dim);
-}
-
 .btn-link {
   min-height: 48px;
   padding: 8px 12px;
@@ -1399,100 +1390,6 @@ p code, li code {
   min-height: 20px;
 }
 
-/* =========================================================
-   MODAL QR PARA EL EXPOSITOR
-   ========================================================= */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(5, 8, 15, 0.82);
-  backdrop-filter: blur(6px);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-
-.modal-backdrop[hidden] {
-  display: none;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--accent-cyan);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: fadeSlideIn var(--transition-fast);
-}
-
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.modal-title {
-  font-size: 1.3rem;
-  margin-top: 8px;
-}
-
-.btn-close {
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: 10px;
-  border: 1px solid var(--border-slate);
-  background: var(--surface-soft);
-  color: var(--text-primary);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.btn-close:hover {
-  border-color: var(--accent-coral);
-  color: var(--accent-coral);
-}
-
-.modal-desc {
-  color: var(--text-secondary);
-  font-size: 0.92rem;
-}
-
-/* Quiet zone blanco de alto contraste para escaneo rápido desde proyector */
-.qr-frame {
-  align-self: center;
-  padding: 16px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-}
-
-#qrcode-container img,
-#qrcode-container canvas {
-  display: block;
-}
-
-.qr-url-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--bg-obsidian);
-  border: 1px solid var(--border-slate);
-}
-
-.qr-url-box code {
-  font-size: 0.78rem;
-  color: var(--accent-cyan);
-  word-break: break-all;
-}
-
 /* Footer */
 .site-footer {
   text-align: center;
@@ -1543,11 +1440,5 @@ p code, li code {
 
   .cta-split {
     flex-direction: row;
-  }
-
-  .qr-url-box {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
   }
 }

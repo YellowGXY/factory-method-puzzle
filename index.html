@@ -44,17 +44,6 @@
             <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
           </div>
         </div>
-
-        <button
-          type="button"
-          class="btn btn-qr"
-          id="open-qr-btn"
-          aria-haspopup="dialog"
-          aria-controls="qr-modal"
-        >
-          <span aria-hidden="true">📲</span>
-          <span>QR para la Clase</span>
-        </button>
       </div>
     </div>
   </header>
@@ -500,53 +489,6 @@ gestor.<span class="tok-fn">notificar</span>(<span class="tok-str">"Tu pedido #4
     </p>
   </footer>
 
-  <!-- =========================================================
-       MODAL QR PARA EL EXPOSITOR
-       ========================================================= -->
-  <div
-    class="modal-backdrop"
-    id="qr-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="qr-modal-title"
-    hidden
-  >
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span class="pill pill-cyan">Proyección en Clase</span>
-          <h2 id="qr-modal-title" class="modal-title">Escanea para unirte al Lab</h2>
-        </div>
-        <button
-          type="button"
-          class="btn-close"
-          id="close-qr-btn"
-          aria-label="Cerrar modal QR"
-        >
-          ✕
-        </button>
-      </div>
-
-      <p class="modal-desc">
-        Pide a los estudiantes que apunten la cámara de su celular a este código QR para abrir la
-        práctica en vivo.
-      </p>
-
-      <div class="qr-frame">
-        <div id="qrcode-container" aria-label="Código QR de la aplicación"></div>
-      </div>
-
-      <div class="qr-url-box">
-        <code id="qr-url-text" class="mono"></code>
-        <button type="button" class="btn btn-secondary btn-sm" id="copy-url-btn">
-          Copiar URL
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- qrcodejs CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

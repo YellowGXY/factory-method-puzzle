@@ -197,11 +197,7 @@
     // Reto 3
     selectedFactoryKey: 'correo',
     testedFactories: new Set(),
-    simTimers: [],
-
-    // QR Modal
-    qrInstance: null,
-    lastFocusedBeforeModal: null
+    simTimers: []
   };
 
   /* =========================================================
@@ -929,49 +925,6 @@
   }
 
   /* =========================================================
-     MODAL QR PARA EL EXPOSITOR (qrcodejs)
-     ========================================================= */
-  function openQrModal() {
-    const modal = $('#qr-modal');
-    const container = $('#qrcode-container');
-    const urlText = $('#qr-url-text');
-    const currentUrl = window.location.href;
-
-    state.lastFocusedBeforeModal = document.activeElement;
-    urlText.textContent = currentUrl;
-    container.innerHTML = '';
-
-    if (typeof window.QRCode === 'function') {
-      state.qrInstance = new window.QRCode(container, {
-        text: currentUrl,
-        width: 220,
-        height: 220,
-        colorDark: '#0B0F19',
-        colorLight: '#FFFFFF',
-        correctLevel: window.QRCode.CorrectLevel.M
-      });
-    } else {
-      const fallback = document.createElement('p');
-      fallback.style.color = '#0B0F19';
-      fallback.style.fontSize = '0.9rem';
-      fallback.textContent =
-        'No se pudo cargar qrcodejs. Comparte directamente la URL de abajo.';
-      container.appendChild(fallback);
-    }
-
-    modal.hidden = false;
-    $('#close-qr-btn').focus();
-  }
-
-  function closeQrModal() {
-    const modal = $('#qr-modal');
-    modal.hidden = true;
-    if (state.lastFocusedBeforeModal && typeof state.lastFocusedBeforeModal.focus === 'function') {
-      state.lastFocusedBeforeModal.focus();
-    }
-  }
-
-  /* =========================================================
      INICIALIZACIÓN DE EVENTOS
      ========================================================= */
   function bindEvents() {
@@ -1009,30 +962,6 @@
     // Summary
     $('#share-result-btn').addEventListener('click', shareResult);
     $('#restart-lab-btn').addEventListener('click', resetAllLab);
-
-    // QR Modal
-    $('#open-qr-btn').addEventListener('click', openQrModal);
-    $('#close-qr-btn').addEventListener('click', closeQrModal);
-    $('#qr-modal').addEventListener('click', (event) => {
-      if (event.target === $('#qr-modal')) closeQrModal();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !$('#qr-modal').hidden) {
-        closeQrModal();
-      }
-    });
-    $('#copy-url-btn').addEventListener('click', async () => {
-      const btn = $('#copy-url-btn');
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        btn.textContent = '¡Copiado!';
-        setTimeout(() => {
-          btn.textContent = 'Copiar URL';
-        }, 1600);
-      } catch (_err) {
-        btn.textContent = 'Selecciona la URL';
-      }
-    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
