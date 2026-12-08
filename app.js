@@ -182,6 +182,9 @@
     unlockedStep: 1, // Permite ir directo a Reto 1 desde Inicio
     totalAttempts: 0,
     correctAttempts: 0,
+    labStartTime: null,
+    labEndTime: null,
+    lastSubmittedSignature: '',
 
     // Reto 1
     shuffledChips: [],
@@ -242,6 +245,28 @@
     }
   }
 
+  function getPrecisionPct() {
+    return state.totalAttempts > 0
+      ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
+      : 100;
+  }
+
+  function getElapsedSeconds() {
+    if (!state.labStartTime) return 0;
+    const endTs = state.labEndTime || Date.now();
+    return Math.max(0, Math.round((endTs - state.labStartTime) / 1000));
+  }
+
+  function formatElapsedTime(totalSeconds) {
+    const safeSec = Math.max(0, Math.round(Number(totalSeconds) || 0));
+    const hours = Math.floor(safeSec / 3600);
+    const mins = Math.floor((safeSec % 3600) / 60);
+    const secs = safeSec % 60;
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(secs).padStart(2, '0');
+    return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+
   /* =========================================================
      NAVEGACIÓN Y VISIBILIDAD DEL ESTADO (NIELSEN)
      ========================================================= */
@@ -287,6 +312,10 @@
   function goToStep(stepIndex) {
     if (stepIndex > state.unlockedStep) return;
 
+    if (stepIndex === 1 && state.labStartTime === null) {
+      state.labStartTime = Date.now();
+    }
+
     state.currentStep = stepIndex;
     for (let i = 0; i <= 4; i += 1) {
       const view = $(`#view-${i}`);
@@ -296,6 +325,7 @@
 
     if (stepIndex === 4) {
       renderSummary();
+      submitCurrentScoreToLeaderboard();
     }
 
     updateProgressUI();
@@ -802,12 +832,18 @@
         renderNotificationPreview(factory, messageText);
 
         state.testedFactories.add(factory.id);
+        state.labEndTime = Date.now();
         state.unlockedStep = 4;
         $('#reto3-finish-row').hidden = false;
         runBtn.disabled = false;
 
         renderFactorySelector();
         updateProgressUI();
+
+        // Si el usuario ya visitó View 4 y volvió a probar más fábricas, sincroniza de inmediato
+        if (state.lastSubmittedSignature) {
+          submitCurrentScoreToLeaderboard();
+        }
       }, 880)
     );
   }
@@ -864,29 +900,309 @@
   }
 
   /* =========================================================
-     PANTALLA FINAL: RESUMEN Y COMPARTIR
+     PANTALLA FINAL: RESUMEN, LEADERBOARD EN VIVO Y COMPARTIR
      ========================================================= */
   function renderSummary() {
     const name = state.studentName.trim() || 'Ingeniero/a de Software';
     $('#cert-student-name').textContent = name;
 
-    const precision =
-      state.totalAttempts > 0
-        ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
-        : 100;
+    const precision = getPrecisionPct();
+    const elapsedSec = getElapsedSeconds();
 
     $('#stat-precision').textContent = `${precision}%`;
     $('#stat-channels').textContent = `${state.testedFactories.size} / 3`;
+    $('#stat-time').textContent = formatElapsedTime(elapsedSec);
+  }
+
+  function getStatusBadgeInfo(connStatus) {
+    const st = (connStatus && connStatus.state) || 'local-only';
+    const transport = connStatus && connStatus.transport;
+    switch (st) {
+      case 'live':
+        return {
+          cls: 'is-live',
+          text: transport === 'poll' ? 'En vivo (Sync)' : 'En vivo'
+        };
+      case 'connecting':
+        return { cls: 'is-connecting', text: 'Conectando…' };
+      case 'reconnecting':
+        return { cls: 'is-reconnecting', text: 'Reconectando…' };
+      case 'error':
+        return { cls: 'is-error', text: 'Sin conexión' };
+      default:
+        return { cls: 'is-local-only', text: 'Modo local' };
+    }
+  }
+
+  function createSelfTag() {
+    const tag = document.createElement('span');
+    tag.className = 'lb-self-tag';
+    tag.textContent = 'Tú';
+    return tag;
+  }
+
+  function renderLeaderboardPodium(entries) {
+    const podiumEl = $('#lb-podium');
+    if (!podiumEl) return;
+
+    if (!entries || entries.length === 0) {
+      podiumEl.hidden = true;
+      podiumEl.innerHTML = '';
+      return;
+    }
+
+    podiumEl.hidden = false;
+    podiumEl.innerHTML = '';
+
+    const medals = ['🥇', '🥈', '🥉'];
+    entries.slice(0, 3).forEach((entry, idx) => {
+      const card = document.createElement('article');
+      card.className = `lb-podium-card is-rank-${idx + 1}`;
+      if (entry.isMe) {
+        card.classList.add('is-self');
+      }
+
+      const rankEl = document.createElement('div');
+      rankEl.className = 'lb-podium-rank mono';
+      rankEl.textContent = `#${entry.rank}`;
+
+      const medalEl = document.createElement('div');
+      medalEl.className = 'lb-podium-medal';
+      medalEl.setAttribute('aria-hidden', 'true');
+      medalEl.textContent = medals[idx] || '🏅';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'lb-podium-name';
+      nameEl.appendChild(document.createTextNode(entry.studentName));
+      if (entry.isMe) {
+        nameEl.appendChild(createSelfTag());
+      }
+
+      const scoreEl = document.createElement('div');
+      scoreEl.className = 'lb-podium-score mono';
+      scoreEl.textContent = `${entry.score} pts`;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'lb-podium-meta mono';
+      metaEl.textContent = `${entry.precisionPct}% · ${entry.factoriesTested}/3 · ${formatElapsedTime(entry.elapsedSec)}`;
+
+      card.appendChild(rankEl);
+      card.appendChild(medalEl);
+      card.appendChild(nameEl);
+      card.appendChild(scoreEl);
+      card.appendChild(metaEl);
+      podiumEl.appendChild(card);
+    });
+  }
+
+  function renderLeaderboardSelfBanner(myEntry) {
+    const bannerEl = $('#lb-self-banner');
+    if (!bannerEl) return;
+
+    if (!myEntry) {
+      bannerEl.hidden = true;
+      bannerEl.innerHTML = '';
+      return;
+    }
+
+    bannerEl.hidden = false;
+    bannerEl.innerHTML = '';
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'lb-self-label';
+    labelEl.textContent = 'Tu posición actual';
+
+    const detailsEl = document.createElement('div');
+    detailsEl.className = 'lb-self-details';
+
+    const rankEl = document.createElement('span');
+    rankEl.className = 'lb-self-rank mono';
+    rankEl.textContent = `#${myEntry.rank}`;
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'lb-self-name';
+    nameEl.textContent = myEntry.studentName;
+
+    const metricsEl = document.createElement('span');
+    metricsEl.className = 'lb-self-metrics mono';
+    metricsEl.textContent = `${myEntry.score} pts · ${myEntry.precisionPct}% · ${myEntry.factoriesTested}/3 fábricas · ${formatElapsedTime(myEntry.elapsedSec)}`;
+
+    detailsEl.appendChild(rankEl);
+    detailsEl.appendChild(nameEl);
+    detailsEl.appendChild(metricsEl);
+
+    bannerEl.appendChild(labelEl);
+    bannerEl.appendChild(detailsEl);
+  }
+
+  function renderLeaderboardList(entries) {
+    const listEl = $('#lb-list');
+    if (!listEl) return;
+
+    if (!entries || entries.length === 0) {
+      listEl.hidden = true;
+      listEl.innerHTML = '';
+      return;
+    }
+
+    listEl.hidden = false;
+    listEl.innerHTML = '';
+
+    entries.forEach((entry) => {
+      const row = document.createElement('li');
+      row.className = 'lb-row';
+      if (entry.isMe) {
+        row.classList.add('is-self');
+      }
+      if (entry.rank <= 3) {
+        row.classList.add(`is-top-${entry.rank}`);
+      }
+
+      const rankEl = document.createElement('span');
+      rankEl.className = 'lb-row-rank mono';
+      rankEl.textContent = `#${entry.rank}`;
+
+      const userEl = document.createElement('div');
+      userEl.className = 'lb-row-user';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'lb-row-name';
+      nameEl.textContent = entry.studentName;
+      userEl.appendChild(nameEl);
+
+      if (entry.isMe) {
+        userEl.appendChild(createSelfTag());
+      }
+
+      const subEl = document.createElement('span');
+      subEl.className = 'lb-row-sub mono';
+      subEl.textContent = `${entry.factoriesTested}/3 fábricas · ${entry.precisionPct}% precisión`;
+      userEl.appendChild(subEl);
+
+      const statsEl = document.createElement('div');
+      statsEl.className = 'lb-row-stats';
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'lb-row-time mono';
+      timeEl.textContent = formatElapsedTime(entry.elapsedSec);
+
+      const scoreEl = document.createElement('span');
+      scoreEl.className = 'lb-row-score mono';
+      scoreEl.textContent = `${entry.score} pts`;
+
+      statsEl.appendChild(timeEl);
+      statsEl.appendChild(scoreEl);
+
+      row.appendChild(rankEl);
+      row.appendChild(userEl);
+      row.appendChild(statsEl);
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderLeaderboard(snapshot, connStatus) {
+    if (!snapshot) return;
+
+    const statusBadge = $('#lb-status-badge');
+    const statusText = $('#lb-status-text');
+    const roomCodeEl = $('#lb-room-code');
+    const countEl = $('#lb-participant-count');
+    const stateBox = $('#lb-state-box');
+    const stateText = $('#lb-state-text');
+
+    const effectiveStatus = connStatus || snapshot.status;
+    const badgeInfo = getStatusBadgeInfo(effectiveStatus);
+    if (statusBadge && statusText) {
+      statusBadge.className = `lb-status-badge ${badgeInfo.cls}`;
+      statusText.textContent = badgeInfo.text;
+    }
+
+    if (roomCodeEl) {
+      roomCodeEl.textContent = snapshot.roomCode;
+    }
+
+    const entries = Array.isArray(snapshot.entries) ? snapshot.entries : [];
+    if (countEl) {
+      countEl.textContent = `${entries.length} ${entries.length === 1 ? 'participante' : 'participantes'}`;
+    }
+
+    renderLeaderboardPodium(entries);
+    renderLeaderboardSelfBanner(snapshot.myEntry);
+    renderLeaderboardList(entries);
+
+    if (stateBox && stateText) {
+      if (entries.length > 0) {
+        stateBox.hidden = true;
+      } else {
+        stateBox.hidden = false;
+        const st = (effectiveStatus && effectiveStatus.state) || 'local-only';
+        if (st === 'connecting' || st === 'reconnecting') {
+          stateBox.className = 'lb-state-box is-loading';
+          stateText.textContent = 'Conectando con el ranking en vivo…';
+        } else if (st === 'error') {
+          stateBox.className = 'lb-state-box is-error';
+          stateText.textContent = 'No se pudo conectar al canal remoto. Intenta de nuevo en unos segundos.';
+        } else {
+          stateBox.className = 'lb-state-box is-empty';
+          stateText.textContent = 'Aún no hay puntuaciones en esta sala. ¡Sé el primero en aparecer!';
+        }
+      }
+    }
+  }
+
+  async function submitCurrentScoreToLeaderboard() {
+    const svc = window.LeaderboardService;
+    if (!svc || state.unlockedStep < 4) return;
+
+    const name = state.studentName.trim() || 'Ingeniero/a de Software';
+    const precision = getPrecisionPct();
+    const elapsedSec = getElapsedSeconds();
+    const room = svc.getRoom();
+    const signature = `${room.roomCode}|${name}|3|${precision}|${state.testedFactories.size}|${elapsedSec}`;
+
+    if (signature === state.lastSubmittedSignature) {
+      return;
+    }
+
+    state.lastSubmittedSignature = signature;
+    try {
+      await svc.submitScore({
+        studentName: name,
+        challengesCompleted: 3,
+        precisionPct: precision,
+        factoriesTested: state.testedFactories.size,
+        elapsedSec
+      });
+    } catch (_) {
+      // Silencioso: el estado local/offline ya queda cubierto por LeaderboardService
+    }
+  }
+
+  async function joinLeaderboardRoom() {
+    const svc = window.LeaderboardService;
+    const roomInput = $('#lb-room-input');
+    if (!svc || !roomInput) return;
+
+    const rawCode = roomInput.value.trim();
+    if (!rawCode) {
+      roomInput.focus();
+      return;
+    }
+
+    await svc.setRoom(rawCode);
+    roomInput.value = '';
+    if (state.unlockedStep >= 4) {
+      state.lastSubmittedSignature = '';
+      await submitCurrentScoreToLeaderboard();
+    }
   }
 
   async function shareResult() {
     const name = state.studentName.trim() || 'Ingeniero/a de Software';
-    const precision =
-      state.totalAttempts > 0
-        ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
-        : 100;
+    const precision = getPrecisionPct();
+    const elapsedText = formatElapsedTime(getElapsedSeconds());
 
-    const summaryText = `🏆 ${name} completó 3/3 Retos en Factory Method Lab (${precision}% de precisión) — Modelado de Software: ${window.location.href}`;
+    const summaryText = `🏆 ${name} completó 3/3 Retos en Factory Method Lab (${precision}% de precisión, ${elapsedText}) — Modelado de Software: ${window.location.href}`;
     const statusEl = $('#share-status');
 
     try {
@@ -916,7 +1232,14 @@
     state.unlockedStep = 1;
     state.totalAttempts = 0;
     state.correctAttempts = 0;
+    state.labStartTime = null;
+    state.labEndTime = null;
+    state.lastSubmittedSignature = '';
     $('#share-status').textContent = '';
+
+    if (window.LeaderboardService && typeof window.LeaderboardService.resetRunId === 'function') {
+      window.LeaderboardService.resetRunId();
+    }
 
     initReto1();
     initReto2();
@@ -959,9 +1282,23 @@
     $('#run-sim-btn').addEventListener('click', runPolymorphismSimulation);
     $('#to-summary-btn').addEventListener('click', () => goToStep(4));
 
-    // Summary
+    // Summary & Leaderboard
     $('#share-result-btn').addEventListener('click', shareResult);
     $('#restart-lab-btn').addEventListener('click', resetAllLab);
+
+    const joinBtn = $('#lb-join-room-btn');
+    const roomInput = $('#lb-room-input');
+    if (joinBtn) {
+      joinBtn.addEventListener('click', joinLeaderboardRoom);
+    }
+    if (roomInput) {
+      roomInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          joinLeaderboardRoom();
+        }
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -970,5 +1307,10 @@
     initReto2();
     initReto3();
     updateProgressUI();
+
+    if (window.LeaderboardService) {
+      window.LeaderboardService.subscribe(renderLeaderboard);
+      window.LeaderboardService.init();
+    }
   });
 })();

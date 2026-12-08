@@ -9,6 +9,11 @@
     content="Laboratorio interactivo y gamificado sobre el patrón de diseño Factory Method: de UML a código extensible."
   />
   <title>Factory Method Lab — De UML a Código Extensible</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827' stroke='%2338BDF8' stroke-width='3'/><text x='50%25' y='56%25' text-anchor='middle' fill='%2338BDF8' font-family='monospace' font-size='22' font-weight='bold'>{FM}</text></svg>"
+  />
 
   <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -441,7 +446,58 @@ gestor.<span class="tok-fn">notificar</span>(<span class="tok-str">"Tu pedido #4
             <span class="stat-value" id="stat-channels">1 / 3</span>
             <span class="stat-label">Fábricas Probadas</span>
           </div>
+          <div class="stat-box">
+            <span class="stat-value text-cyan" id="stat-time">00:00</span>
+            <span class="stat-label">Tiempo Total</span>
+          </div>
         </div>
+
+        <!-- Ranking en Tiempo Real -->
+        <section class="lb-panel" id="leaderboard-panel" aria-labelledby="lb-heading">
+          <div class="lb-header">
+            <div class="lb-title-group">
+              <div class="lb-heading-row">
+                <h3 id="lb-heading" class="lb-title">Ranking en Vivo del Laboratorio</h3>
+                <span class="lb-status-badge is-connecting" id="lb-status-badge" aria-live="polite">
+                  <span class="lb-status-dot" aria-hidden="true"></span>
+                  <span id="lb-status-text">Conectando…</span>
+                </span>
+              </div>
+              <p class="lb-subtitle">
+                Sala: <code class="lb-room-code" id="lb-room-code">FMLAB-2026</code>
+                <span class="lb-meta-sep" aria-hidden="true">·</span>
+                <span class="lb-count" id="lb-participant-count">0 participantes</span>
+              </p>
+            </div>
+
+            <div class="lb-room-controls">
+              <label for="lb-room-input" class="lb-room-label">Cambiar sala</label>
+              <div class="lb-room-input-group">
+                <input
+                  type="text"
+                  id="lb-room-input"
+                  class="text-input mono-input lb-room-input"
+                  maxlength="24"
+                  placeholder="Código de sala"
+                  aria-label="Código de sala del ranking"
+                />
+                <button type="button" class="btn btn-secondary btn-sm lb-room-btn" id="lb-join-room-btn">
+                  Unirse
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lb-podium" id="lb-podium" aria-label="Podio Top 3" hidden></div>
+
+          <div class="lb-self-banner" id="lb-self-banner" hidden></div>
+
+          <div class="lb-state-box is-loading" id="lb-state-box" aria-live="polite">
+            <p class="lb-state-text" id="lb-state-text">Esperando resultados en tiempo real…</p>
+          </div>
+
+          <ol class="lb-list" id="lb-list" aria-label="Tabla de posiciones completa" hidden></ol>
+        </section>
 
         <h3 class="section-subtitle">Resumen de los 3 Conceptos Clave</h3>
         <div class="concepts-grid">
@@ -489,6 +545,7 @@ gestor.<span class="tok-fn">notificar</span>(<span class="tok-str">"Tu pedido #4
     </p>
   </footer>
 
+  <script src="leaderboard.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
