@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0F19" />
+  <meta
+    name="description"
+    content="Laboratorio interactivo y gamificado sobre el patrón de diseño Factory Method: de UML a código extensible."
+  />
+  <title>Factory Method Lab — De UML a Código Extensible</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Top Navigation & State Visibility Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="mono">{FM}</span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Factory Method Lab</h1>
+          <p class="brand-subtitle">De UML a Código Extensible</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" id="progress-pill" aria-live="polite">
+          <span class="progress-label" id="progress-text">Preparación</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-qr"
+          id="open-qr-btn"
+          aria-haspopup="dialog"
+          aria-controls="qr-modal"
+        >
+          <span aria-hidden="true">📲</span>
+          <span>QR para la Clase</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Step Navigation Tabs (Visual Roadmap) -->
+    <nav class="stage-stepper" aria-label="Progreso de retos">
+      <button type="button" class="stepper-item is-active" data-step="0" id="step-btn-0">
+        <span class="stepper-num">0</span>
+        <span class="stepper-label">Inicio</span>
+      </button>
+      <button type="button" class="stepper-item" data-step="1" id="step-btn-1">
+        <span class="stepper-num">1</span>
+        <span class="stepper-label">Anatomía UML</span>
+      </button>
+      <button type="button" class="stepper-item" data-step="2" id="step-btn-2" disabled>
+        <span class="stepper-num">2</span>
+        <span class="stepper-label">Abierto/Cerrado</span>
+      </button>
+      <button type="button" class="stepper-item" data-step="3" id="step-btn-3" disabled>
+        <span class="stepper-num">3</span>
+        <span class="stepper-label">Fábrica en Vivo</span>
+      </button>
+      <button type="button" class="stepper-item" data-step="4" id="step-btn-4" disabled>
+        <span class="stepper-num">★</span>
+        <span class="stepper-label">Logro</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         VIEW 0: ONBOARDING RÁPIDO
+         ========================================================= -->
+    <section id="view-0" class="stage-view is-visible" aria-labelledby="onboarding-heading">
+      <article class="card hero-card">
+        <div class="eyebrow-row">
+          <span class="pill pill-cyan">Modelado de Software</span>
+          <span class="pill pill-slate">Dominio: Sistema de Notificaciones</span>
+        </div>
+
+        <h2 id="onboarding-heading" class="hero-title">
+          Domina el patrón <span class="text-cyan">Factory Method</span> en 3 retos prácticos
+        </h2>
+
+        <p class="hero-desc">
+          Deja de acoplar tu código con operadores <code>new</code> rígidos. Aprende cómo una
+          fábrica delega la instanciación de notificaciones (Correo, SMS y WhatsApp) para que tu
+          arquitectura crezca sin romper el código existente.
+        </p>
+
+        <div class="legend-grid" aria-label="Leyenda de roles del patrón">
+          <div class="legend-card legend-creator">
+            <span class="legend-dot dot-cyan" aria-hidden="true"></span>
+            <div>
+              <strong class="legend-title">Creador / Fábrica</strong>
+              <p class="legend-copy">Orquesta el envío y declara <code>crearMensaje()</code>.</p>
+            </div>
+          </div>
+          <div class="legend-card legend-product">
+            <span class="legend-dot dot-emerald" aria-hidden="true"></span>
+            <div>
+              <strong class="legend-title">Producto / Mensaje</strong>
+              <p class="legend-copy">Define el contrato común <code>enviar()</code> e implementaciones.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="onboarding-form" class="onboarding-form" novalidate>
+          <div class="field-group">
+            <label for="student-name" class="field-label">
+              Tu nombre o alias <span class="optional-tag">(opcional, para tu certificado)</span>
+            </label>
+            <input
+              type="text"
+              id="student-name"
+              name="studentName"
+              class="text-input"
+              maxlength="40"
+              placeholder="Ej. Mateo P. / Equipo 4"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="cta-row">
+            <button type="submit" class="btn btn-primary btn-lg" id="start-lab-btn">
+              <span>Comenzar Reto 1</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         VIEW 1: RETO 1 — ANATOMÍA UML
+         ========================================================= -->
+    <section id="view-1" class="stage-view" aria-labelledby="reto1-heading" hidden>
+      <article class="card">
+        <div class="challenge-header">
+          <div>
+            <span class="pill pill-cyan">Reto 1 de 3</span>
+            <h2 id="reto1-heading" class="challenge-title">Anatomía UML: Las 4 Piezas del Patrón</h2>
+          </div>
+          <span class="score-badge" id="reto1-status">0 / 4 ubicadas</span>
+        </div>
+
+        <p class="challenge-desc">
+          Asigna cada clase o interfaz de nuestro <strong>Sistema de Notificaciones</strong> a su rol
+          teórico correcto dentro del patrón Factory Method.
+        </p>
+
+        <!-- Hybrid Interaction Hint -->
+        <div class="interaction-hint" role="note">
+          <span class="hint-icon" aria-hidden="true">💡</span>
+          <p id="reto1-mode-hint">
+            <strong>Modo táctil o ratón:</strong> Toca una ficha abajo para seleccionarla y luego
+            toca la ranura destino (o arrástrala en escritorio).
+          </p>
+        </div>
+
+        <!-- Banco de Fichas UML -->
+        <div class="bank-section">
+          <div class="bank-header">
+            <h3 class="section-subtitle">Fichas de Clases Disponibles</h3>
+            <button type="button" class="btn-link" id="reto1-reset-btn">Reiniciar piezas</button>
+          </div>
+          <div class="chip-bank" id="uml-chip-bank" role="list" aria-label="Fichas UML">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 4 Ranuras Teóricas (1 col móvil, 2 col escritorio) -->
+        <div class="uml-slots-grid" id="uml-slots-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Feedback Pedagógico Inmediato -->
+        <div class="feedback-box" id="reto1-feedback" aria-live="polite" hidden></div>
+
+        <!-- Diagrama de Conexiones Animadas (se desbloquea al completar Reto 1) -->
+        <div class="uml-relations-panel" id="reto1-relations" hidden>
+          <div class="relations-header">
+            <span class="pill pill-emerald">✓ Arquitectura Conectada</span>
+            <h3 class="relations-title">Relaciones de Herencia y Creación</h3>
+          </div>
+
+          <div class="relations-diagram" aria-label="Diagrama animado de relaciones UML">
+            <div class="rel-column">
+              <div class="rel-node rel-node-creator">
+                <span class="rel-stereotype">&laquo;abstract&raquo;</span>
+                <strong class="mono">GestorDeEnvios</strong>
+                <span class="rel-method mono">+ crearMensaje(): Mensaje</span>
+              </div>
+              <div class="rel-connector">
+                <span class="rel-line"></span>
+                <span class="rel-badge mono">extends ▲</span>
+              </div>
+              <div class="rel-node rel-node-creator">
+                <span class="rel-stereotype">Creador Concreto</span>
+                <strong class="mono">FabricaCorreo / FabricaSMS</strong>
+                <span class="rel-method mono">+ crearMensaje()</span>
+              </div>
+            </div>
+
+            <div class="rel-bridge" aria-hidden="true">
+              <span class="bridge-label mono">- - instancian - -▶</span>
+            </div>
+
+            <div class="rel-column">
+              <div class="rel-node rel-node-product">
+                <span class="rel-stereotype">&laquo;interface&raquo;</span>
+                <strong class="mono">Mensaje</strong>
+                <span class="rel-method mono">+ enviar(texto)</span>
+              </div>
+              <div class="rel-connector rel-connector-emerald">
+                <span class="rel-line"></span>
+                <span class="rel-badge mono">implements △</span>
+              </div>
+              <div class="rel-node rel-node-product">
+                <span class="rel-stereotype">Producto Concreto</span>
+                <strong class="mono">CorreoElectronico / MensajeSMS</strong>
+                <span class="rel-method mono">+ enviar(texto)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" class="btn btn-success btn-lg" id="to-reto2-btn">
+              <span>Continuar al Reto 2</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: RETO 2 — PRINCIPIO ABIERTO / CERRADO
+         ========================================================= -->
+    <section id="view-2" class="stage-view" aria-labelledby="reto2-heading" hidden>
+      <article class="card">
+        <div class="challenge-header">
+          <div>
+            <span class="pill pill-cyan">Reto 2 de 3</span>
+            <h2 id="reto2-heading" class="challenge-title">Principio Abierto/Cerrado (OCP)</h2>
+          </div>
+          <span class="score-badge" id="reto2-status">Paso A de 2</span>
+        </div>
+
+        <div class="scenario-banner">
+          <span class="scenario-tag mono">NUEVO REQUISITO DE NEGOCIO</span>
+          <p class="scenario-text">
+            “El negocio creció: la app envía Correos y SMS, pero ahora exigen alertas por
+            <strong>WhatsApp</strong> sin tocar las clases existentes.”
+          </p>
+        </div>
+
+        <!-- PASO A: Selección de 2 nuevas clases -->
+        <div class="step-block" id="reto2-step-a">
+          <h3 class="section-subtitle">
+            Paso A: ¿Qué <strong>2 clases nuevas</strong> debes crear para soportar WhatsApp sin
+            modificar el código que ya funciona?
+          </h3>
+          <p class="helper-copy">Selecciona exactamente 2 opciones y valida tu decisión.</p>
+
+          <div class="ocp-options-grid" id="ocp-options-grid" role="group" aria-label="Opciones de extensión OCP">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="feedback-box" id="reto2a-feedback" aria-live="polite" hidden></div>
+
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="verify-step2a-btn">
+              Validar Clases Nuevas
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO B: Completar snippet de código -->
+        <div class="step-block" id="reto2-step-b" hidden>
+          <div class="divider-line"></div>
+          <h3 class="section-subtitle">
+            Paso B: Conecta la nueva fábrica en el código cliente usando polimorfismo
+          </h3>
+          <p class="helper-copy">
+            Elige qué clase debe instanciarse para que <code>gestor.notificar(...)</code> envíe
+            alertas por WhatsApp sin acoplar el cliente al producto concreto.
+          </p>
+
+          <div class="code-card" aria-label="Fragmento de código interactivo">
+            <div class="code-card-bar">
+              <span class="code-dot"></span>
+              <span class="code-dot"></span>
+              <span class="code-dot"></span>
+              <span class="code-filename mono">AppNotificaciones.java</span>
+            </div>
+            <pre class="code-pre"><code class="mono"><span class="tok-comment">// El cliente depende solo de la abstracción GestorDeEnvios</span>
+<span class="tok-type">GestorDeEnvios</span> gestor = <span class="tok-kw">new</span> <button type="button" class="code-slot-btn" id="code-slot-btn" aria-live="polite"><span id="code-slot-value">[ Selecciona abajo ]</span></button>();
+
+gestor.<span class="tok-fn">notificar</span>(<span class="tok-str">"Tu pedido #402 está en camino"</span>);</code></pre>
+          </div>
+
+          <div class="snippet-choices-grid" id="snippet-choices-grid" role="group" aria-label="Opciones para el constructor">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="feedback-box" id="reto2b-feedback" aria-live="polite" hidden></div>
+
+          <div class="cta-row" id="reto2-complete-cta" hidden>
+            <button type="button" class="btn btn-success btn-lg" id="to-reto3-btn">
+              <span>Ir al Simulador en Vivo (Reto 3)</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: RETO 3 — FÁBRICA EN VIVO (SIMULADOR)
+         ========================================================= -->
+    <section id="view-3" class="stage-view" aria-labelledby="reto3-heading" hidden>
+      <article class="card">
+        <div class="challenge-header">
+          <div>
+            <span class="pill pill-emerald">Reto 3 de 3</span>
+            <h2 id="reto3-heading" class="challenge-title">Fábrica en Vivo: Simulador de Polimorfismo</h2>
+          </div>
+          <span class="score-badge" id="reto3-status">0 / 3 canales probados</span>
+        </div>
+
+        <p class="challenge-desc">
+          Elige una fábrica concreta y ejecuta <code>gestor.notificar()</code>. Observa cómo el
+          <strong>Creador</strong> delega la creación sin conocer la clase concreta que se instancia
+          en tiempo de ejecución.
+        </p>
+
+        <!-- Selector de Fábrica + Payload -->
+        <div class="sim-controls-grid">
+          <div class="sim-panel">
+            <h3 class="section-subtitle">1. Selecciona la Fábrica Concreta</h3>
+            <div class="factory-selector-grid" id="factory-selector-grid" role="radiogroup" aria-label="Selector de fábrica">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="sim-panel">
+            <label for="sim-message-input" class="section-subtitle">2. Mensaje de Prueba</label>
+            <input
+              type="text"
+              id="sim-message-input"
+              class="text-input mono-input"
+              maxlength="90"
+              value="Alerta: Examen de Modelado de Software hoy a las 08:00."
+            />
+            <button type="button" class="btn btn-primary btn-lg sim-run-btn" id="run-sim-btn">
+              <span aria-hidden="true">▶</span>
+              <span class="mono">Ejecutar gestor.notificar()</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Flujo de 3 Nodos Iluminados -->
+        <div class="pipeline-grid" aria-label="Flujo de ejecución polimórfica">
+          <div class="pipeline-node" id="node-1">
+            <div class="node-step mono">PASO 1 · CREADOR</div>
+            <h4 class="node-title mono">GestorDeEnvios</h4>
+            <p class="node-desc" id="node-1-desc">
+              Invoca <code>this.crearMensaje()</code> sin saber qué subclase responderá.
+            </p>
+          </div>
+
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+
+          <div class="pipeline-node" id="node-2">
+            <div class="node-step mono">PASO 2 · FÁBRICA CONCRETA</div>
+            <h4 class="node-title mono" id="node-2-title">FabricaCorreo</h4>
+            <p class="node-desc" id="node-2-desc">
+              Instancia <code>new CorreoElectronico()</code> y lo devuelve como <code>Mensaje</code>.
+            </p>
+          </div>
+
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+
+          <div class="pipeline-node" id="node-3">
+            <div class="node-step mono">PASO 3 · PRODUCTO</div>
+            <h4 class="node-title mono" id="node-3-title">mensaje.enviar()</h4>
+            <p class="node-desc" id="node-3-desc">
+              Ejecuta el comportamiento específico del canal elegido.
+            </p>
+          </div>
+        </div>
+
+        <!-- Vista Previa Realista de Notificación -->
+        <div class="preview-stage" id="preview-stage" aria-live="polite">
+          <div class="preview-empty" id="preview-empty">
+            <span class="mono">LISTO PARA EJECUTAR</span>
+            <p>Pulsa <strong>Ejecutar gestor.notificar()</strong> para ver el polimorfismo en acción.</p>
+          </div>
+          <div class="preview-rendered" id="preview-rendered" hidden></div>
+        </div>
+
+        <div class="cta-row" id="reto3-finish-row" hidden>
+          <button type="button" class="btn btn-success btn-lg" id="to-summary-btn">
+            <span>Ver Certificado y Resumen Final</span>
+            <span aria-hidden="true">★</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: PANTALLA FINAL (RESUMEN DE LOGRO)
+         ========================================================= -->
+    <section id="view-4" class="stage-view" aria-labelledby="summary-heading" hidden>
+      <article class="card certificate-card">
+        <div class="cert-header">
+          <div class="cert-badge" aria-hidden="true">🏆</div>
+          <span class="pill pill-emerald">3/3 Retos Completados</span>
+          <h2 id="summary-heading" class="cert-title">¡Laboratorio Completado!</h2>
+          <p class="cert-student">
+            Otorgado a <strong id="cert-student-name" class="text-cyan">Ingeniero/a de Software</strong>
+          </p>
+        </div>
+
+        <div class="stats-row" aria-label="Estadísticas de desempeño">
+          <div class="stat-box">
+            <span class="stat-value text-emerald">3 / 3</span>
+            <span class="stat-label">Retos Superados</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value text-cyan" id="stat-precision">100%</span>
+            <span class="stat-label">Precisión</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-channels">1 / 3</span>
+            <span class="stat-label">Fábricas Probadas</span>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle">Resumen de los 3 Conceptos Clave</h3>
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <span class="concept-tag pill pill-cyan">1. Desacoplamiento</span>
+            <p>
+              <code>GestorDeEnvios</code> no depende de clases concretas como
+              <code>CorreoElectronico</code>; trabaja contra la interfaz <code>Mensaje</code>.
+            </p>
+          </div>
+          <div class="concept-card">
+            <span class="concept-tag pill pill-emerald">2. Principio Abierto/Cerrado</span>
+            <p>
+              Agregamos <strong>WhatsApp</strong> creando <code>MensajeWhatsApp</code> y
+              <code>FabricaWhatsApp</code> sin modificar ni arriesgar el código existente.
+            </p>
+          </div>
+          <div class="concept-card">
+            <span class="concept-tag pill pill-cyan">3. Polimorfismo</span>
+            <p>
+              La misma llamada <code>gestor.notificar()</code> produce salidas distintas en tiempo
+              de ejecución según la fábrica inyectada.
+            </p>
+          </div>
+        </div>
+
+        <div class="cta-row cta-split">
+          <button type="button" class="btn btn-primary btn-lg" id="share-result-btn">
+            <span aria-hidden="true">🔗</span>
+            <span>Compartir Resultado</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-lg" id="restart-lab-btn">
+            <span aria-hidden="true">↺</span>
+            <span>Reiniciar Laboratorio</span>
+          </button>
+        </div>
+        <p class="share-status" id="share-status" aria-live="polite"></p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Factory Method Lab · Modelado de Software · Sistema de Notificaciones
+    </p>
+  </footer>
+
+  <!-- =========================================================
+       MODAL QR PARA EL EXPOSITOR
+       ========================================================= -->
+  <div
+    class="modal-backdrop"
+    id="qr-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-modal-title"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="pill pill-cyan">Proyección en Clase</span>
+          <h2 id="qr-modal-title" class="modal-title">Escanea para unirte al Lab</h2>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          id="close-qr-btn"
+          aria-label="Cerrar modal QR"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="modal-desc">
+        Pide a los estudiantes que apunten la cámara de su celular a este código QR para abrir la
+        práctica en vivo.
+      </p>
+
+      <div class="qr-frame">
+        <div id="qrcode-container" aria-label="Código QR de la aplicación"></div>
+      </div>
+
+      <div class="qr-url-box">
+        <code id="qr-url-text" class="mono"></code>
+        <button type="button" class="btn btn-secondary btn-sm" id="copy-url-btn">
+          Copiar URL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- qrcodejs CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
